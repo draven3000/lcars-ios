@@ -1,545 +1,192 @@
-{\rtf1\ansi\ansicpg1252\cocoartf2709
-\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\froman\fcharset0 Times-Roman;}
-{\colortbl;\red255\green255\blue255;\red0\green0\blue0;\red0\green0\blue233;}
-{\*\expandedcolortbl;;\cssrgb\c0\c0\c0;\cssrgb\c0\c0\c93333;}
-\margl1440\margr1440\vieww11520\viewh8400\viewkind0
-\deftab720
-\pard\pardeftab720\partightenfactor0
-
-\f0\fs29\fsmilli14667 \cf0 \expnd0\expndtw0\kerning0
-\outl0\strokewidth0 \strokec2 <!DOCTYPE html><html lang="en">
-\fs24 \
-
-\fs29\fsmilli14667 <head>
-\fs24 \
-
-\fs29\fsmilli14667 <meta charset="UTF-8" />
-\fs24 \
-
-\fs29\fsmilli14667 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-\fs24 \
-
-\fs29\fsmilli14667 <title>LCARS Coupon Console</title><!-- iOS PWA Meta --><meta name="apple-mobile-web-app-capable" content="yes">
-\fs24 \
-
-\fs29\fsmilli14667 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-\fs24 \
-
-\fs29\fsmilli14667 <meta name="apple-mobile-web-app-title" content="LCARS">
-\fs24 \
-
-\fs29\fsmilli14667 <link rel="apple-touch-icon" href="icons/icon-192.png">
-\fs24 \
-
-\fs29\fsmilli14667 <link rel="manifest" href="manifest.json"><style>
-\fs24 \
-
-\fs29\fsmilli14667 body \{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0margin: 0;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0background: black;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0font-family: "Arial Narrow", Helvetica, sans-serif;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0color: white;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0overflow: hidden;
-\fs24 \
-
-\fs29\fsmilli14667 \}
-\fs24 \
-\
-
-\fs29\fsmilli14667 /* BOOT SEQUENCE */
-\fs24 \
-
-\fs29\fsmilli14667 #boot \{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0position: fixed;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0inset: 0;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0background: black;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0display: flex;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0align-items: center;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0justify-content: center;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0z-index: 10000;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0flex-direction: column;
-\fs24 \
-
-\fs29\fsmilli14667 \}
-\fs24 \
-\
-
-\fs29\fsmilli14667 .boot-bar \{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0width: 60%;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0height: 20px;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0background: #222;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0margin-top: 20px;
-\fs24 \
-
-\fs29\fsmilli14667 \}
-\fs24 \
-\
-
-\fs29\fsmilli14667 .boot-progress \{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0height: 100%;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0width: 0;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0background: #ff9f1c;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0animation: boot 3s forwards;
-\fs24 \
-
-\fs29\fsmilli14667 \}
-\fs24 \
-\
-
-\fs29\fsmilli14667 @keyframes boot \{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0to \{ width: 100%; \}
-\fs24 \
-
-\fs29\fsmilli14667 \}
-\fs24 \
-\
-
-\fs29\fsmilli14667 #init \{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0display: none;
-\fs24 \
-
-\fs29\fsmilli14667 \}
-\fs24 \
-\
-
-\fs29\fsmilli14667 #init button \{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0background: #ff9f1c;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0border: none;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0padding: 20px 40px;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0font-size: 20px;
-\fs24 \
-
-\fs29\fsmilli14667 \}
-\fs24 \
-\
-
-\fs29\fsmilli14667 /* MAIN UI */
-\fs24 \
-
-\fs29\fsmilli14667 .lcars-container \{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0display: grid;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0grid-template-columns: 120px 1fr;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0height: 100vh;
-\fs24 \
-
-\fs29\fsmilli14667 \}
-\fs24 \
-\
-
-\fs29\fsmilli14667 .lcars-sidebar \{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0background: #ff9f1c;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0border-top-right-radius: 60px;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0border-bottom-right-radius: 60px;
-\fs24 \
-
-\fs29\fsmilli14667 \}
-\fs24 \
-\
-
-\fs29\fsmilli14667 .lcars-main \{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0padding: 40px;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0display: flex;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0align-items: center;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0justify-content: center;
-\fs24 \
-
-\fs29\fsmilli14667 \}
-\fs24 \
-\
-
-\fs29\fsmilli14667 .card \{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0width: 320px;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0background: black;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0border-left: 28px solid #ff9f1c;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0border-top: 28px solid #ff9f1c;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0border-top-left-radius: 28px;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0padding: 16px;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0transition: transform 0.4s ease, box-shadow 0.4s ease;
-\fs24 \
-
-\fs29\fsmilli14667 \}
-\fs24 \
-\
-
-\fs29\fsmilli14667 .card.active \{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0transform: scale(1.05);
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0box-shadow: 0 0 20px #ff9f1c;
-\fs24 \
-
-\fs29\fsmilli14667 \}
-\fs24 \
-\
-
-\fs29\fsmilli14667 .sector \{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0background: #99ccff;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0color: black;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0display: inline-block;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0padding: 4px 10px;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0border-radius: 12px;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0font-size: 12px;
-\fs24 \
-
-\fs29\fsmilli14667 \}
-\fs24 \
-\
-
-\fs29\fsmilli14667 .title \{ color: #ff9f1c; font-size: 20px; margin-top: 10px; \}
-\fs24 \
-
-\fs29\fsmilli14667 .desc \{ font-size: 15px; margin-top: 10px; \}
-\fs24 \
-
-\fs29\fsmilli14667 .serial \{ font-size: 10px; color: #cc99cc; margin-top: 12px; text-align: right; \}
-\fs24 \
-\
-
-\fs29\fsmilli14667 body.red-alert \{ animation: redFlash 0.4s infinite; \}
-\fs24 \
-
-\fs29\fsmilli14667 @keyframes redFlash \{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a00% \{ background: black; \}
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a050% \{ background: #550000; \}
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0100% \{ background: black; \}
-\fs24 \
-
-\fs29\fsmilli14667 \}
-\fs24 \
-
-\fs29\fsmilli14667 </style></head>
-\fs24 \
-
-\fs29\fsmilli14667 <body><!-- BOOT --><div id="boot">
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0<div>LCARS SYSTEM INITIALIZING</div>
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0<div class="boot-bar"><div class="boot-progress"></div></div>
-\fs24 \
-
-\fs29\fsmilli14667 </div><!-- INIT --><div id="init">
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0<button onclick="initializeLCARS()">INITIALIZE LCARS</button>
-\fs24 \
-
-\fs29\fsmilli14667 </div><!-- MAIN --><div class="lcars-container" id="app" style="display:none;">
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0<div class="lcars-sidebar"></div>
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0<div class="lcars-main">
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0\'a0\'a0<div class="card" id="card"></div>
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0</div>
-\fs24 \
-
-\fs29\fsmilli14667 </div><script>
-\fs24 \
-
-\fs29\fsmilli14667 if ('serviceWorker' in navigator) navigator.serviceWorker.register('{\field{\*\fldinst{HYPERLINK "http://service-worker.js/"}}{\fldrslt \cf3 \ul \ulc3 service-worker.js}}');
-\fs24 \
-\
-
-\fs29\fsmilli14667 const data = [
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['GALLEY','THE SISKO SPECIAL','One batch of homemade crepes with your choice of fillings.'],
-\fs24 \
-\pard\pardeftab720\partightenfactor0
-
-\fs29\fsmilli14667 \cf0 \'a0['HOLODECK','RISA SIMULATION','One full afternoon of uninterrupted relaxation.'],
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['MEDICAL','BIO-BED REST','Excused from chores. Sleep in as long as you like.'],
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['GALLEY','PARIS\'92S FRENCH QUARTER','A crepe date at your favorite local spot.'],
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['TACTICAL','SHIELDS UP!','I take over one dreaded task or errand.'],
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['SCIENCE','STELLAR MAPPING','Late-night stargazing with blankets and cocoa.'],
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['ENGINEERING','WARP CORE ALIGNMENT','20-minute foot or back massage.'],
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['GALLEY','PICARD\'92S EARL GREY','Breakfast in bed with crepes and tea.'],
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['BRIDGE','NUMBER ONE STATUS','You pick the next three movies or shows.'],
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['DIPLOMATIC','UNIVERSAL TRANSLATOR','30 minutes of uninterrupted venting.'],
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['GALLEY','REPLICATOR OVERLOAD','All-you-can-eat crepe bar with 5+ toppings.'],
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['COMMAND','CAPTAIN\'92S PREROGATIVE','You have the con for the day.'],
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['ENGINEERING','JEFFERIES TUBE REPAIR','One deep-clean household chore handled.'],
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['SCIENCE','NEBULA EXPLORATION','Weekend getaway or surprise day trip.'],
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['GALLEY','THE NEELIX SPECIAL','I cook a bold new recipe you choose.'],
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['TACTICAL','RED ALERT SUPPRESSION','Argument reset. Stop and hug it out.'],
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['HOLODECK','DIXON HILL MYSTERY','Surprise date night. Details classified.'],
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['MEDICAL','HYPOSPRAY REFRESH','Manicure, pedicure, or spa treatment.'],
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['GALLEY','NUTELLA WARP DRIVE','Midnight crepes with chocolate and strawberries.'],
-\fs24 \
-
-\fs29\fsmilli14667 \'a0['BRIDGE','ENGAGE!','One Yes Day. Within reason.']
-\fs24 \
-\pard\pardeftab720\partightenfactor0
-
-\fs29\fsmilli14667 \cf0 ];
-\fs24 \
-
-\fs29\fsmilli14667 let index = 0;
-\fs24 \
-\
-
-\fs29\fsmilli14667 const beep = new Audio('sounds/beep.mp3');
-\fs24 \
-
-\fs29\fsmilli14667 const chirp = new Audio('sounds/chirp.mp3');
-\fs24 \
-
-\fs29\fsmilli14667 const alertSound = new Audio('sounds/redalert.mp3'); alertSound.loop = true;
-\fs24 \
-\
-
-\fs29\fsmilli14667 setTimeout(()=>\{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0document.getElementById('boot').remove();
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0document.getElementById('init').style.display='flex';
-\fs24 \
-
-\fs29\fsmilli14667 \},3200);
-\fs24 \
-\
-
-\fs29\fsmilli14667 function initializeLCARS()\{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0beep.play(); chirp.play();
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0document.getElementById('init').remove();
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0document.getElementById('app').style.display='grid';
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0render();
-\fs24 \
-
-\fs29\fsmilli14667 \}
-\fs24 \
-\
-
-\fs29\fsmilli14667 function render()\{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0const c = data[index];
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0document.getElementById('card').innerHTML = `
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0\'a0\'a0<div class="sector">$\{c[0]\}</div>
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0\'a0\'a0<div class="title">$\{c[1]\}</div>
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0\'a0\'a0<div class="desc">$\{c[2]\}</div>
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0\'a0\'a0<div class="serial">NC-1701-$\{Math.floor(Math.random()*900+100)\}</div>`;
-\fs24 \
-
-\fs29\fsmilli14667 \}
-\fs24 \
-\
-
-\fs29\fsmilli14667 let startX = 0;
-\fs24 \
-
-\fs29\fsmilli14667 document.addEventListener('touchstart',e=>startX=e.touches[0].clientX);
-\fs24 \
-
-\fs29\fsmilli14667 document.addEventListener('touchend',e=>\{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0const dx = e.changedTouches[0].clientX - startX;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0if(Math.abs(dx)>50)\{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0\'a0\'a0index = dx<0 ? (index+1)%data.length : (index-1+data.length)%data.length;
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0\'a0\'a0chirp.play(); render();
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0\}
-\fs24 \
-
-\fs29\fsmilli14667 \});
-\fs24 \
-\
-
-\fs29\fsmilli14667 function triggerRedAlert()\{
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0document.body.classList.add('red-alert');
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0alertSound.play();
-\fs24 \
-
-\fs29\fsmilli14667 \'a0\'a0setTimeout(()=>\{document.body.classList.remove('red-alert'); alertSound.pause();\},4000);
-\fs24 \
-
-\fs29\fsmilli14667 \}
-\fs24 \
-
-\fs29\fsmilli14667 </script></body>
-\fs24 \
-
-\fs29\fsmilli14667 </html>
-\fs24 \
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>LCARS Coupon Console</title><!-- iOS PWA Meta --><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="LCARS">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.json"><style>
+body {
+  margin: 0;
+  background: black;
+  font-family: "Arial Narrow", Helvetica, sans-serif;
+  color: white;
+  overflow: hidden;
 }
+
+/* BOOT SEQUENCE */
+#boot {
+  position: fixed;
+  inset: 0;
+  background: black;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  flex-direction: column;
+}
+
+.boot-bar {
+  width: 60%;
+  height: 20px;
+  background: #222;
+  margin-top: 20px;
+}
+
+.boot-progress {
+  height: 100%;
+  width: 0;
+  background: #ff9f1c;
+  animation: boot 3s forwards;
+}
+
+@keyframes boot {
+  to { width: 100%; }
+}
+
+#init {
+  display: none;
+}
+
+#init button {
+  background: #ff9f1c;
+  border: none;
+  padding: 20px 40px;
+  font-size: 20px;
+}
+
+/* MAIN UI */
+.lcars-container {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  height: 100vh;
+}
+
+.lcars-sidebar {
+  background: #ff9f1c;
+  border-top-right-radius: 60px;
+  border-bottom-right-radius: 60px;
+}
+
+.lcars-main {
+  padding: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card {
+  width: 320px;
+  background: black;
+  border-left: 28px solid #ff9f1c;
+  border-top: 28px solid #ff9f1c;
+  border-top-left-radius: 28px;
+  padding: 16px;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.card.active {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px #ff9f1c;
+}
+
+.sector {
+  background: #99ccff;
+  color: black;
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.title { color: #ff9f1c; font-size: 20px; margin-top: 10px; }
+.desc { font-size: 15px; margin-top: 10px; }
+.serial { font-size: 10px; color: #cc99cc; margin-top: 12px; text-align: right; }
+
+body.red-alert { animation: redFlash 0.4s infinite; }
+@keyframes redFlash {
+  0% { background: black; }
+  50% { background: #550000; }
+  100% { background: black; }
+}
+</style></head>
+<body><!-- BOOT --><div id="boot">
+  <div>LCARS SYSTEM INITIALIZING</div>
+  <div class="boot-bar"><div class="boot-progress"></div></div>
+</div><!-- INIT --><div id="init">
+  <button onclick="initializeLCARS()">INITIALIZE LCARS</button>
+</div><!-- MAIN --><div class="lcars-container" id="app" style="display:none;">
+  <div class="lcars-sidebar"></div>
+  <div class="lcars-main">
+    <div class="card" id="card"></div>
+  </div>
+</div><script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js');
+
+const data = [
+ ['GALLEY','THE SISKO SPECIAL','One batch of homemade crepes with your choice of fillings.'],
+ ['HOLODECK','RISA SIMULATION','One full afternoon of uninterrupted relaxation.'],
+ ['MEDICAL','BIO-BED REST','Excused from chores. Sleep in as long as you like.'],
+ ['GALLEY','PARIS’S FRENCH QUARTER','A crepe date at your favorite local spot.'],
+ ['TACTICAL','SHIELDS UP!','I take over one dreaded task or errand.'],
+ ['SCIENCE','STELLAR MAPPING','Late-night stargazing with blankets and cocoa.'],
+ ['ENGINEERING','WARP CORE ALIGNMENT','20-minute foot or back massage.'],
+ ['GALLEY','PICARD’S EARL GREY','Breakfast in bed with crepes and tea.'],
+ ['BRIDGE','NUMBER ONE STATUS','You pick the next three movies or shows.'],
+ ['DIPLOMATIC','UNIVERSAL TRANSLATOR','30 minutes of uninterrupted venting.'],
+ ['GALLEY','REPLICATOR OVERLOAD','All-you-can-eat crepe bar with 5+ toppings.'],
+ ['COMMAND','CAPTAIN’S PREROGATIVE','You have the con for the day.'],
+ ['ENGINEERING','JEFFERIES TUBE REPAIR','One deep-clean household chore handled.'],
+ ['SCIENCE','NEBULA EXPLORATION','Weekend getaway or surprise day trip.'],
+ ['GALLEY','THE NEELIX SPECIAL','I cook a bold new recipe you choose.'],
+ ['TACTICAL','RED ALERT SUPPRESSION','Argument reset. Stop and hug it out.'],
+ ['HOLODECK','DIXON HILL MYSTERY','Surprise date night. Details classified.'],
+ ['MEDICAL','HYPOSPRAY REFRESH','Manicure, pedicure, or spa treatment.'],
+ ['GALLEY','NUTELLA WARP DRIVE','Midnight crepes with chocolate and strawberries.'],
+ ['BRIDGE','ENGAGE!','One Yes Day. Within reason.']
+];
+let index = 0;
+
+const beep = new Audio('sounds/beep.mp3');
+const chirp = new Audio('sounds/chirp.mp3');
+const alertSound = new Audio('sounds/redalert.mp3'); alertSound.loop = true;
+
+setTimeout(()=>{
+  document.getElementById('boot').remove();
+  document.getElementById('init').style.display='flex';
+},3200);
+
+function initializeLCARS(){
+  beep.play(); chirp.play();
+  document.getElementById('init').remove();
+  document.getElementById('app').style.display='grid';
+  render();
+}
+
+function render(){
+  const c = data[index];
+  document.getElementById('card').innerHTML = `
+    <div class="sector">${c[0]}</div>
+    <div class="title">${c[1]}</div>
+    <div class="desc">${c[2]}</div>
+    <div class="serial">NC-1701-${Math.floor(Math.random()*900+100)}</div>`;
+}
+
+let startX = 0;
+document.addEventListener('touchstart',e=>startX=e.touches[0].clientX);
+document.addEventListener('touchend',e=>{
+  const dx = e.changedTouches[0].clientX - startX;
+  if(Math.abs(dx)>50){
+    index = dx<0 ? (index+1)%data.length : (index-1+data.length)%data.length;
+    chirp.play(); render();
+  }
+});
+
+function triggerRedAlert(){
+  document.body.classList.add('red-alert');
+  alertSound.play();
+  setTimeout(()=>{document.body.classList.remove('red-alert'); alertSound.pause();},4000);
+}
+</script></body>
+</html>
