@@ -1,192 +1,353 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<title>LCARS Coupon Console</title><!-- iOS PWA Meta --><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="LCARS">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="manifest" href="manifest.json"><style>
-body {
-  margin: 0;
-  background: black;
-  font-family: "Arial Narrow", Helvetica, sans-serif;
-  color: white;
-  overflow: hidden;
-}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>LCARS Coupon Console</title>
 
-/* BOOT SEQUENCE */
-#boot {
-  position: fixed;
-  inset: 0;
-  background: black;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10000;
-  flex-direction: column;
-}
+  <!-- iOS PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="LCARS">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.json">
 
-.boot-bar {
-  width: 60%;
-  height: 20px;
-  background: #222;
-  margin-top: 20px;
-}
+  <style>
+    :root{
+      --bg:#000000;
+      --gold:#FF9900;
+      --blue:#99CCFF;
+      --purple:#CC99CC;
+      --red:#CC0000;
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0; background:var(--bg); color:#fff;
+      font-family:"Arial Narrow", Helvetica, sans-serif;
+      overflow:hidden;
+    }
 
-.boot-progress {
-  height: 100%;
-  width: 0;
-  background: #ff9f1c;
-  animation: boot 3s forwards;
-}
+    /* BOOT */
+    #boot{
+      position:fixed; inset:0; background:#000;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      z-index:9999; color:var(--gold);
+      letter-spacing:1px;
+    }
+    .boot-title{font-size:20px; margin-bottom:18px;}
+    .boot-bar{
+      width:min(520px, 78vw); height:18px; background:#222; border-radius:18px; overflow:hidden;
+    }
+    .boot-progress{
+      height:100%; width:0; background:var(--gold);
+      animation:boot 2.6s forwards;
+    }
+    @keyframes boot{to{width:100%;}}
 
-@keyframes boot {
-  to { width: 100%; }
-}
+    /* INITIALIZE (iOS audio unlock) */
+    #init{
+      position:fixed; inset:0; background:#000;
+      display:none; align-items:center; justify-content:center;
+      z-index:9998;
+    }
+    #init button{
+      background:var(--gold); color:#000; border:none;
+      padding:18px 28px; border-radius:28px;
+      font-size:18px; font-weight:bold;
+    }
 
-#init {
-  display: none;
-}
+    /* MAIN LCARS LAYOUT */
+    #app{display:none; height:100vh;}
+    .frame{
+      height:100%;
+      display:grid;
+      grid-template-columns: 132px 1fr;
+      gap:18px;
+      padding:18px;
+    }
 
-#init button {
-  background: #ff9f1c;
-  border: none;
-  padding: 20px 40px;
-  font-size: 20px;
-}
+    /* Sidebar “elbow vibe” */
+    .sidebar{
+      background:var(--gold);
+      border-top-right-radius:70px;
+      border-bottom-right-radius:70px;
+      position:relative;
+      overflow:hidden;
+    }
+    .sidebar:before{
+      content:"";
+      position:absolute; left:0; top:0; right:0; height:88px;
+      background:#000;
+      border-bottom-right-radius:70px;
+    }
+    .sidebar:after{
+      content:"";
+      position:absolute; left:0; bottom:0; right:0; height:110px;
+      background:rgba(0,0,0,0.35);
+      border-top-right-radius:70px;
+    }
 
-/* MAIN UI */
-.lcars-container {
-  display: grid;
-  grid-template-columns: 120px 1fr;
-  height: 100vh;
-}
+    .main{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      min-width:0;
+    }
 
-.lcars-sidebar {
-  background: #ff9f1c;
-  border-top-right-radius: 60px;
-  border-bottom-right-radius: 60px;
-}
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
 
-.lcars-main {
-  padding: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+    .lcars-title{
+      color:var(--gold);
+      font-size:22px;
+      letter-spacing:1px;
+      font-weight:bold;
+      text-transform:uppercase;
+    }
 
-.card {
-  width: 320px;
-  background: black;
-  border-left: 28px solid #ff9f1c;
-  border-top: 28px solid #ff9f1c;
-  border-top-left-radius: 28px;
-  padding: 16px;
-  transition: transform 0.4s ease, box-shadow 0.4s ease;
-}
+    .pill{
+      background:var(--blue);
+      color:#000;
+      padding:8px 14px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:bold;
+      text-transform:uppercase;
+      letter-spacing:0.8px;
+      display:inline-flex;
+      gap:10px;
+      align-items:center;
+    }
 
-.card.active {
-  transform: scale(1.05);
-  box-shadow: 0 0 20px #ff9f1c;
-}
+    .pill small{opacity:0.75; font-weight:700;}
 
-.sector {
-  background: #99ccff;
-  color: black;
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 12px;
-}
+    /* Card */
+    .card-wrap{
+      flex:1;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:0;
+    }
 
-.title { color: #ff9f1c; font-size: 20px; margin-top: 10px; }
-.desc { font-size: 15px; margin-top: 10px; }
-.serial { font-size: 10px; color: #cc99cc; margin-top: 12px; text-align: right; }
+    .card{
+      width:min(720px, 92vw);
+      max-width:720px;
+      background:#000;
+      border-left:34px solid var(--gold);
+      border-top:34px solid var(--gold);
+      border-top-left-radius:34px;
+      padding:18px 18px 14px 18px;
+      position:relative;
+      user-select:none;
+      -webkit-user-select:none;
+      transform:translateZ(0);
+    }
 
-body.red-alert { animation: redFlash 0.4s infinite; }
-@keyframes redFlash {
-  0% { background: black; }
-  50% { background: #550000; }
-  100% { background: black; }
-}
-</style></head>
-<body><!-- BOOT --><div id="boot">
-  <div>LCARS SYSTEM INITIALIZING</div>
-  <div class="boot-bar"><div class="boot-progress"></div></div>
-</div><!-- INIT --><div id="init">
-  <button onclick="initializeLCARS()">INITIALIZE LCARS</button>
-</div><!-- MAIN --><div class="lcars-container" id="app" style="display:none;">
-  <div class="lcars-sidebar"></div>
-  <div class="lcars-main">
-    <div class="card" id="card"></div>
-  </div>
-</div><script>
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js');
+    .sector-pill{
+      display:inline-block;
+      background:var(--blue);
+      color:#000;
+      padding:6px 12px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:bold;
+      letter-spacing:0.8px;
+      text-transform:uppercase;
+    }
 
-const data = [
- ['GALLEY','THE SISKO SPECIAL','One batch of homemade crepes with your choice of fillings.'],
- ['HOLODECK','RISA SIMULATION','One full afternoon of uninterrupted relaxation.'],
- ['MEDICAL','BIO-BED REST','Excused from chores. Sleep in as long as you like.'],
- ['GALLEY','PARIS’S FRENCH QUARTER','A crepe date at your favorite local spot.'],
- ['TACTICAL','SHIELDS UP!','I take over one dreaded task or errand.'],
- ['SCIENCE','STELLAR MAPPING','Late-night stargazing with blankets and cocoa.'],
- ['ENGINEERING','WARP CORE ALIGNMENT','20-minute foot or back massage.'],
- ['GALLEY','PICARD’S EARL GREY','Breakfast in bed with crepes and tea.'],
- ['BRIDGE','NUMBER ONE STATUS','You pick the next three movies or shows.'],
- ['DIPLOMATIC','UNIVERSAL TRANSLATOR','30 minutes of uninterrupted venting.'],
- ['GALLEY','REPLICATOR OVERLOAD','All-you-can-eat crepe bar with 5+ toppings.'],
- ['COMMAND','CAPTAIN’S PREROGATIVE','You have the con for the day.'],
- ['ENGINEERING','JEFFERIES TUBE REPAIR','One deep-clean household chore handled.'],
- ['SCIENCE','NEBULA EXPLORATION','Weekend getaway or surprise day trip.'],
- ['GALLEY','THE NEELIX SPECIAL','I cook a bold new recipe you choose.'],
- ['TACTICAL','RED ALERT SUPPRESSION','Argument reset. Stop and hug it out.'],
- ['HOLODECK','DIXON HILL MYSTERY','Surprise date night. Details classified.'],
- ['MEDICAL','HYPOSPRAY REFRESH','Manicure, pedicure, or spa treatment.'],
- ['GALLEY','NUTELLA WARP DRIVE','Midnight crepes with chocolate and strawberries.'],
- ['BRIDGE','ENGAGE!','One Yes Day. Within reason.']
-];
-let index = 0;
+    .directive{
+      margin-top:10px;
+      color:var(--gold);
+      font-size:26px;
+      font-weight:900;
+      letter-spacing:0.6px;
+      text-transform:uppercase;
+      line-height:1.05;
+    }
 
-const beep = new Audio('sounds/beep.mp3');
-const chirp = new Audio('sounds/chirp.mp3');
-const alertSound = new Audio('sounds/redalert.mp3'); alertSound.loop = true;
+    .desc{
+      margin-top:12px;
+      font-size:16px;
+      line-height:1.35;
+      color:#fff;
+      opacity:0.95;
+    }
 
-setTimeout(()=>{
-  document.getElementById('boot').remove();
-  document.getElementById('init').style.display='flex';
-},3200);
+    .serial{
+      margin-top:14px;
+      text-align:right;
+      font-size:12px;
+      letter-spacing:1px;
+      color:var(--purple);
+      text-transform:uppercase;
+    }
 
-function initializeLCARS(){
-  beep.play(); chirp.play();
-  document.getElementById('init').remove();
-  document.getElementById('app').style.display='grid';
-  render();
-}
+    .hint{
+      text-align:center;
+      color:#fff;
+      opacity:0.7;
+      font-size:12px;
+      letter-spacing:0.8px;
+      text-transform:uppercase;
+    }
 
-function render(){
-  const c = data[index];
-  document.getElementById('card').innerHTML = `
-    <div class="sector">${c[0]}</div>
-    <div class="title">${c[1]}</div>
-    <div class="desc">${c[2]}</div>
-    <div class="serial">NC-1701-${Math.floor(Math.random()*900+100)}</div>`;
-}
+    /* Red Alert */
+    body.red-alert{
+      animation:redFlash 0.35s infinite;
+    }
+    @keyframes redFlash{
+      0%{background:#000;}
+      50%{background:#3a0000;}
+      100%{background:#000;}
+    }
 
-let startX = 0;
-document.addEventListener('touchstart',e=>startX=e.touches[0].clientX);
-document.addEventListener('touchend',e=>{
-  const dx = e.changedTouches[0].clientX - startX;
-  if(Math.abs(dx)>50){
-    index = dx<0 ? (index+1)%data.length : (index-1+data.length)%data.length;
-    chirp.play(); render();
-  }
-});
+    /* Tap feedback */
+    .card.active{
+      outline:2px solid rgba(255,153,0,0.35);
+      box-shadow:0 0 18px rgba(255,153,0,0.25);
+    }
+  </style>
+</head>
 
-function triggerRedAlert(){
-  document.body.classList.add('red-alert');
-  alertSound.play();
-  setTimeout(()=>{document.body.classList.remove('red-alert'); alertSound.pause();},4000);
-}
-</script></body>
+<body>
+  <!-- Boot -->
+  <div id="boot">
+    <div class="boot-title">LCARS SYSTEM INITIALIZING</div>
+    <div class="boot-bar"><div class="boot-progress"></div></div>
+  </div>
+
+  <!-- iOS audio unlock -->
+  <div id="init">
+    <button id="initBtn">INITIALIZE LCARS</button>
+  </div>
+
+  <!-- App -->
+  <div id="app">
+    <div class="frame">
+      <div class="sidebar" aria-hidden="true"></div>
+
+      <div class="main">
+        <div class="topbar">
+          <div class="lcars-title">Coupon Directives</div>
+          <div class="pill"><small>MODE</small> CAROUSEL • SWIPE</div>
+        </div>
+
+        <div class="card-wrap">
+          <div class="card" id="card">
+            <!-- populated by JS -->
+          </div>
+        </div>
+
+        <div class="hint">Tap to activate • Swipe left/right to navigate • Red Alert triggers on that directive</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Offline (optional)
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+    }
+
+    // Full data (20)
+    const data = [
+      ["GALLEY","THE SISKO SPECIAL","One batch of homemade crepes with your choice of fillings."],
+      ["HOLODECK","RISA SIMULATION","One full afternoon of uninterrupted relaxation of your choice."],
+      ["MEDICAL","BIO-BED REST","An \"excused from chores\" pass. Sleep in as long as you like."],
+      ["GALLEY","PARIS’S FRENCH QUARTER","A \"Crepe Date\" at your favorite local spot—my treat."],
+      ["TACTICAL","SHIELDS UP!","I will take over one difficult task or errand you’ve been dreading."],
+      ["SCIENCE","STELLAR MAPPING","A late-night stargazing session with blankets and hot cocoa."],
+      ["ENGINEERING","WARP CORE ALIGNMENT","A 20-minute foot or back massage to vent the stress."],
+      ["GALLEY","PICARD’S EARL GREY","A morning of breakfast in bed, including crepes and tea."],
+      ["BRIDGE","NUMBER ONE STATUS","You pick the movie or show for our next three \"Away Missions.\""],
+      ["DIPLOMATIC","UNIVERSAL TRANSLATOR","30 minutes of me listening to you vent with zero interruptions."],
+      ["GALLEY","REPLICATOR OVERLOAD","An \"All You Can Eat\" crepe bar at home with 5+ toppings."],
+      ["COMMAND","CAPTAIN’S PREROGATIVE","You have the \"Con\" for the day; you make every decision."],
+      ["ENGINEERING","JEFFERIES TUBE REPAIR","I will handle one deep-cleaning household chore of your choosing."],
+      ["SCIENCE","NEBULA EXPLORATION","A weekend getaway or a surprise day trip of your choice."],
+      ["GALLEY","THE NEELIX SPECIAL","I will cook any bold new recipe you’ve been wanting to try."],
+      ["TACTICAL","RED ALERT SUPPRESSION","A \"Reset\" card. We stop any argument and just hug it out."],
+      ["HOLODECK","DIXON HILL MYSTERY","A surprise date night where the details remain classified."],
+      ["MEDICAL","HYPOSPRAY REFRESH","A trip for a manicure, pedicure, or spa treatment."],
+      ["GALLEY","NUTELLA WARP DRIVE","Midnight crepes served with extra chocolate and strawberries."],
+      ["BRIDGE","ENGAGE!","One \"Yes Day.\" Within reason, my answer to all requests is \"Engage.\""]
+    ];
+
+    let index = 0;
+    const cardEl = document.getElementById('card');
+
+    // Sounds (must exist; iOS requires user gesture)
+    const beep = new Audio('sounds/beep.wav');
+    const chirp = new Audio('sounds/chirp.wav');
+    const redalert = new Audio('sounds/redalert.wav');
+    redalert.loop = true;
+
+    function serial() {
+      return "NC-1701-" + Math.floor(Math.random()*900 + 100);
+    }
+
+    function render() {
+      const [sector, title, desc] = data[index];
+      const isRed = title.includes("RED ALERT");
+      cardEl.innerHTML = `
+        <div class="sector-pill">${sector}</div>
+        <div class="directive">${title}</div>
+        <div class="desc">${desc}</div>
+        <div class="serial" style="color:${isRed ? 'var(--red)' : 'var(--purple)'}">${serial()}</div>
+      `;
+    }
+
+    function triggerRedAlert() {
+      document.body.classList.add('red-alert');
+      redalert.currentTime = 0;
+      redalert.play().catch(()=>{});
+      setTimeout(() => {
+        document.body.classList.remove('red-alert');
+        redalert.pause();
+        redalert.currentTime = 0;
+      }, 4000);
+    }
+
+    // Tap activate
+    cardEl.addEventListener('click', () => {
+      cardEl.classList.toggle('active');
+      beep.currentTime = 0;
+      beep.play().catch(()=>{});
+      const title = data[index][1];
+      if (title.includes("RED ALERT")) triggerRedAlert();
+    });
+
+    // Swipe carousel
+    let startX = 0;
+    document.addEventListener('touchstart', e => startX = e.touches[0].clientX, {passive:true});
+    document.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) < 50) return;
+      index = (dx < 0) ? (index + 1) % data.length : (index - 1 + data.length) % data.length;
+      chirp.currentTime = 0;
+      chirp.play().catch(()=>{});
+      render();
+    }, {passive:true});
+
+    // Boot → init (audio unlock) → app
+    setTimeout(() => {
+      document.getElementById('boot').remove();
+      document.getElementById('init').style.display = 'flex';
+    }, 2800);
+
+    document.getElementById('initBtn').addEventListener('click', () => {
+      // unlock audio
+      beep.play().catch(()=>{});
+      chirp.play().catch(()=>{});
+      document.getElementById('init').remove();
+      document.getElementById('app').style.display = 'block';
+      render();
+    });
+  </script>
+</body>
 </html>
